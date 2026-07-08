@@ -1,0 +1,52 @@
+﻿{
+    "name":  "aaa-ai-control-center",
+    "version":  "3.0.0",
+    "description":  "Open-source multi-tenant AI automation platform for small business customer support, CRM routing and lead management.",
+    "type":  "module",
+    "scripts":  {
+                    "start":  "node src/server.js",
+                    "dev":  "node --watch src/server.js",
+                    "worker":  "node src/worker.js",
+                    "migrate":  "node tools/migrate-db.mjs",
+                    "import:json":  "node tools/import-json-to-db.mjs",
+                    "seed":  "node tools/seed-default-company.mjs",
+                    "postgres:check":  "node tools/check-postgres-driver.mjs",
+                    "postgres:check:live":  "node tools/check-postgres-driver.mjs --live",
+                    "postgres:migrate":  "node tools/migrate-db.mjs",
+                    "postgres:seed":  "node tools/seed-default-company.mjs",
+                    "postgres:local":  "powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-local-postgres-production.ps1 -Port 4310 -KeepRunning",
+                    "postgres:stop":  "powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local-postgres-production.ps1",
+                    "load:test":  "node tools/load-test-webhooks.mjs",
+                    "cleanup:loadtest":  "node tools/cleanup-loadtest.mjs",
+                    "postgres:backup":  "powershell -NoProfile -ExecutionPolicy Bypass -File tools/backup-postgres.ps1",
+                    "postgres:restore":  "powershell -NoProfile -ExecutionPolicy Bypass -File tools/restore-postgres.ps1",
+                    "create:admin":  "node tools/create-admin.mjs",
+                    "test":  "node --test test/unit.test.mjs test/multitenant.test.mjs",
+                    "smoke":  "node test/smoke.mjs",
+                    "test:all":  "npm run check \u0026\u0026 npm test \u0026\u0026 npm run smoke",
+                    "check":  "node --check src/server.js \u0026\u0026 node --check src/control-center.js \u0026\u0026 node --check src/settings-store.js \u0026\u0026 node --check src/config.js \u0026\u0026 node --check src/ai/ai-manager.js \u0026\u0026 node --check src/ai/contract.js \u0026\u0026 node --check src/ai/lead-scoring.js \u0026\u0026 node --check src/adapters/channels.js \u0026\u0026 node --check src/crm/bitrix24.js \u0026\u0026 node --check src/crm/telegram.js \u0026\u0026 node --check src/storage/json-store.js \u0026\u0026 node --check src/queue/queue.js \u0026\u0026 node --check src/knowledge/knowledge-base.js \u0026\u0026 node --check src/leads/lead-builder.js \u0026\u0026 node --check src/utils/http.js \u0026\u0026 node --check src/utils/logger.js \u0026\u0026 node --check src/utils/security.js \u0026\u0026 node --check src/utils/rate-limit.js \u0026\u0026 node --check src/utils/retry.js \u0026\u0026 node --check src/utils/validate.js \u0026\u0026 node --check src/repositories/index.js \u0026\u0026 node --check src/repositories/memoryRepo.js \u0026\u0026 node --check src/repositories/postgresRepo.js \u0026\u0026 node --check src/security/secrets.js \u0026\u0026 node --check src/services/companyConfig.js \u0026\u0026 node --check src/services/companyAi.js \u0026\u0026 node --check src/services/seed.js \u0026\u0026 node --check src/tenancy/resolveCompany.js \u0026\u0026 node --check src/auth/access.js \u0026\u0026 node --check src/auth/password.js \u0026\u0026 node --check src/auth/tokens.js \u0026\u0026 node --check src/worker/processInbound.js \u0026\u0026 node --check src/worker/runner.js \u0026\u0026 node --check src/worker/outbound.js \u0026\u0026 node --check src/worker.js \u0026\u0026 node --check src/api/v2Routes.js \u0026\u0026 node --check src/services/companySenders.js \u0026\u0026 node --check src/services/aiLab.js \u0026\u0026 node --check src/services/pilotReadiness.js \u0026\u0026 node --check src/services/telegramAdmin.js \u0026\u0026 node --check src/services/instagramAdmin.js \u0026\u0026 node --check src/services/metaWebhook.js \u0026\u0026 node --check src/services/webhookVerify.js \u0026\u0026 node --check src/api/routeHelpers.js \u0026\u0026 node --check src/api/authRoutes.js \u0026\u0026 node --check src/api/legacyRoutes.js \u0026\u0026 node --check src/auth/cookies.js \u0026\u0026 node --check src/auth/csrf.js \u0026\u0026 node --check src/services/companyLimits.js \u0026\u0026 node --check src/services/metrics.js \u0026\u0026 node --check src/services/errorClassifier.js \u0026\u0026 node --check src/services/alerts.js \u0026\u0026 node --check src/services/providerHttp.js \u0026\u0026 node --check src/services/companyExport.js \u0026\u0026 node --check src/services/dataSafety.js \u0026\u0026 node --check src/services/mailer.js \u0026\u0026 node --check src/services/captcha.js \u0026\u0026 node --check src/utils/securityHeaders.js",
+                    "retention:cleanup":  "node tools/retention-cleanup.mjs",
+                    "backup:postgres":  "powershell -NoProfile -ExecutionPolicy Bypass -File tools/backup-postgres.ps1",
+                    "restore:postgres":  "powershell -NoProfile -ExecutionPolicy Bypass -File tools/restore-postgres.ps1",
+                    "load:100":  "node tools/load-100-companies.mjs"
+                },
+    "optionalDependencies":  {
+                                 "pg":  "^8.22.0"
+                             },
+    "engines":  {
+                    "node":  "\u003e=18"
+                },
+    "keywords":  [
+                     "ai-automation",
+                     "ai-manager",
+                     "crm",
+                     "telegram",
+                     "instagram",
+                     "whatsapp",
+                     "webhook",
+                     "multi-tenant",
+                     "small-business",
+                     "lead-management"
+                 ],
+    "license":  "MIT"
+}

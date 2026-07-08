@@ -1,0 +1,31 @@
+﻿# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Runtime data
+data/
+.runtime/
+.backups/
+*.log
+*.tmp
+
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Build / generated archives
+dist/
+*.zip
+PROJECT_BUNDLE.md
+
+# Internal AI handoff files
+CLAUDE_*.md
+CODEX_*HANDOFF*.md
+*.local.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

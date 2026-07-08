@@ -1,0 +1,427 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AAA AI · Control Center</title>
+  <meta name="description" content="Внутренняя рабочая панель AAA AI: проекты, ассистенты, AI-контекст, каналы, CRM, AI Lab и администрирование." />
+  <meta name="color-scheme" content="dark" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-view="dashboard">
+  <section class="access-gate" id="accessGate" hidden>
+    <div class="access-card">
+      <div class="access-brand">
+        <span class="brand-mark">AAA</span>
+        <div>
+          <b>AAA AI Control Center</b>
+          <small>Внутренняя панель управления клиентскими AI-системами</small>
+        </div>
+      </div>
+      <div class="access-copy">
+        <span class="tag info">operator login</span>
+        <h1>Вход в админ-панель</h1>
+        <p>Управление компаниями, каналами, CRM, AI-контекстом и лидами доступно только авторизованным операторам.</p>
+      </div>
+      <p class="hint" id="gateVerifyStatus"></p>
+      <form class="access-form" id="gateLoginForm">
+        <label>Email<input id="gateEmail" type="email" autocomplete="username" placeholder="operator@aaa.ai" /></label>
+        <label>Пароль<input id="gatePass" type="password" autocomplete="current-password" placeholder="Введите пароль" /></label>
+        <button class="btn primary" type="submit">Войти</button>
+        <p class="hint" id="gateLoginStatus"></p>
+      </form>
+      <div class="access-alt"><button class="linklike" id="gateForgotLink" type="button">Забыли пароль?</button></div>
+      <form class="access-form compact" id="gateForgotForm" hidden>
+        <label>Email для сброса<input id="gateForgotEmail" type="email" autocomplete="username" placeholder="you@company.kz" /></label>
+        <button class="btn" type="submit">Отправить ссылку сброса</button>
+        <p class="hint" id="gateForgotStatus">Пришлём ссылку для сброса, если такой email зарегистрирован.</p>
+      </form>
+      <form class="access-form compact" id="gateResetForm" hidden>
+        <label>Новый пароль<input id="gateResetPass" type="password" autocomplete="new-password" placeholder="Минимум 8 символов" /></label>
+        <button class="btn primary" type="submit">Задать новый пароль</button>
+        <p class="hint" id="gateResetStatus"></p>
+      </form>
+      <details class="access-emergency access-register">
+        <summary>Создать аккаунт по email и паролю</summary>
+        <form class="access-form compact" id="gateRegisterForm">
+          <label>Email<input id="regEmail" type="email" autocomplete="username" placeholder="name@company.kz" /></label>
+          <label>Пароль<input id="regPass" type="password" autocomplete="new-password" placeholder="Минимум 8 символов" /></label>
+          <label>Повторите пароль<input id="regPass2" type="password" autocomplete="new-password" placeholder="Ещё раз пароль" /></label>
+          <button class="btn" type="submit">Зарегистрироваться</button>
+          <p class="hint" id="gateRegisterStatus">После регистрации владелец платформы выдаёт доступ к нужной компании в CEO Panel.</p>
+        </form>
+      </details>
+      <details class="access-emergency">
+        <summary>Аварийный доступ через WEBHOOK_SECRET</summary>
+        <div class="access-secret">
+          <input id="gateSecret" type="password" autocomplete="off" placeholder="WEBHOOK_SECRET" />
+          <button class="btn" id="gateSecretBtn" type="button">Проверить</button>
+        </div>
+        <p class="hint" id="gateSecretStatus">Использовать только локально или если операторский логин ещё не создан.</p>
+      </details>
+      <div class="access-foot">
+        <span class="status-dot" id="gateDot"></span>
+        <small id="gateRuntime">Проверяю backend...</small>
+      </div>
+    </div>
+  </section>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">AAA</span>
+        <span class="brand-copy"><strong>AAA AI</strong><small>Ops Control Center</small></span>
+      </div>
+
+      <div class="project-switcher">
+        <span>Активная компания</span>
+        <select id="companySelect"></select>
+        <div class="company-meta" id="companyMeta"></div>
+        <button class="btn sm" id="newCompanyBtn" type="button">+ Новая компания</button>
+      </div>
+
+      <nav class="side-nav" aria-label="Навигация">
+        <p class="nav-group">Рабочий поток</p>
+        <button class="nav-item" data-nav="dashboard">Обзор</button>
+        <button class="nav-item" data-nav="companies">Компании</button>
+        <button class="nav-item" data-nav="knowledge">AI Контекст</button>
+        <button class="nav-item" data-nav="channels">Каналы и CRM</button>
+        <button class="nav-item" data-nav="leads">Лиды<span class="nav-badge" id="navLeads"></span></button>
+        <button class="nav-item" data-nav="production">Запуск<span class="nav-badge" id="navAlerts"></span></button>
+
+        <details class="advanced-nav">
+          <summary>Технические экраны</summary>
+          <button class="nav-item compact" data-nav="health">Здоровье компании</button>
+          <button class="nav-item compact" data-nav="crm">CRM отдельно</button>
+          <button class="nav-item compact" data-nav="lab">AI Test Lab</button>
+          <button class="nav-item compact" data-nav="checklist">Чеклист<span class="nav-badge" id="navChecklist"></span></button>
+          <button class="nav-item compact" data-nav="assistants">Ассистенты<span class="nav-badge" id="navAssistants"></span></button>
+          <button class="nav-item compact" data-nav="team">Команда</button>
+          <button class="nav-item compact" data-nav="admin">Настройки</button>
+          <button class="nav-item compact" data-nav="logs">Логи</button>
+          <a class="nav-item nav-link compact" href="/outbound.html">Outbound</a>
+        </details>
+
+        <p class="nav-group owner-only" id="ownerNavGroup" hidden>Владелец</p>
+        <button class="nav-item owner-only" data-nav="owner" id="navOwner" hidden>CEO Panel<span class="owner-lock">◆</span></button>
+      </nav>
+
+      <div class="sidebar-status">
+        <span class="status-dot" id="sidebarDot"></span>
+        <div><b id="sidebarMode">Проверка</b><small id="sidebarHint">Жду backend</small></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">Дашборд</h1>
+          <p id="viewSubtitle">Операционная панель для создания и ведения AI-менеджеров.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill" id="runtimeStatus">проверка...</span>
+          <span class="status-pill user-pill" id="topUser" hidden></span>
+          <button class="btn ghost" id="refreshBtn" type="button">Обновить</button>
+          <button class="btn ghost" id="exportBtn" type="button">Экспорт</button>
+          <a class="btn ghost" href="/commercial.html" target="_blank" rel="noopener" title="Публичная витрина AAA AI для клиентов">Витрина ↗</a>
+          <button class="btn ghost" id="topLogout" type="button" hidden>Выйти</button>
+          <button class="btn primary" id="newAssistantBtn" type="button">+ Компания</button>
+        </div>
+      </header>
+
+      <div class="view-container">
+        <div class="admin-banner" id="adminBanner" hidden></div>
+        <section class="view" data-view="dashboard">
+          <section class="ops-hero">
+            <div class="ops-hero-copy">
+              <span class="eyebrow">AAA AI operations</span>
+              <h2>Панель управления AI-сотрудниками для клиентов</h2>
+              <p>Запускай компании, подключай каналы, проверяй AI-контекст и контролируй заявки в одном рабочем центре.</p>
+            </div>
+            <div class="ops-hero-stack" aria-label="Ключевые показатели">
+              <div><span>Режим</span><b id="heroMode">проверка</b></div>
+              <div><span>Очередь</span><b id="heroQueue">0 активных</b></div>
+              <div><span>Готовность</span><b id="heroReady">-</b></div>
+            </div>
+          </section>
+          <div class="command-strip">
+            <button class="quick-card" data-action="newCompany" type="button"><b>1</b><span>Добавить клиента</span><small>Компания, slug и тариф</small></button>
+            <button class="quick-card" data-go="knowledge"><b>2</b><span>Заполнить AI-контекст</span><small>Промт, база, FAQ, цены</small></button>
+            <button class="quick-card" data-go="channels"><b>3</b><span>Подключить каналы</span><small>Telegram, сайт, IG/WA</small></button>
+            <button class="quick-card" data-go="lab"><b>4</b><span>Проверить диалог</span><small>Ответ, лид и следующий шаг</small></button>
+            <button class="quick-card" data-go="production"><b>5</b><span>Готовность к запуску</span><small>Домен, OpenAI, CRM, backup</small></button>
+          </div>
+          <div class="ops-strip" id="opsSummary" aria-busy="true"><div class="sk-grid"><div class="skeleton sk-card"></div><div class="skeleton sk-card"></div><div class="skeleton sk-card"></div><div class="skeleton sk-card"></div></div></div>
+          <div class="readiness-grid" id="readinessGrid"></div>
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <details class="panel compact-details"><summary>Алерты платформы</summary><div class="alert-list" id="alertsPanel" aria-busy="true"><div style="padding:6px 2px"><div class="skeleton sk-line w90"></div><div class="skeleton sk-line w45"></div></div></div></details>
+          <div class="split wide-left">
+            <section class="panel"><div class="panel-head"><h3>Pipeline заявки</h3><p>Контрольный путь от сообщения до CRM</p></div><div class="flow" id="flowMap"></div></section>
+            <details class="panel compact-details"><summary>Последние события</summary><div class="event-list mini" id="dashEvents"></div></details>
+          </div>
+        </section>
+
+        <section class="view" data-view="companies" hidden>
+          <div class="section-head">
+            <div>
+              <h2>Компании</h2>
+              <p>Один экран для клиентов, пилотной готовности и быстрых переходов к настройкам.</p>
+            </div>
+            <button class="btn primary" id="newCompanyBtn2" type="button">+ Компания</button>
+          </div>
+          <div class="companies-filter panel">
+            <input id="companySearch" type="search" placeholder="Поиск по названию или slug" autocomplete="off" />
+            <label class="toggle-deleted"><input type="checkbox" id="showDeleted" /> показать удалённые</label>
+          </div>
+          <div class="companies-toolbar panel">
+            <div><b id="companiesTotal">0</b><span>компаний</span></div>
+            <div><b id="companiesPilot">0</b><span>готовы к 24h пилоту</span></div>
+            <div><b id="companiesActive">0</b><span>активны</span></div>
+          </div>
+          <div class="company-grid" id="companyGrid"><div class="skeleton sk-card" style="min-height:220px"></div><div class="skeleton sk-card" style="min-height:220px"></div><div class="skeleton sk-card" style="min-height:220px"></div></div>
+        </section>
+        <section class="view" data-view="health" hidden>
+          <div class="section-head">
+            <div>
+              <h2>Здоровье компании</h2>
+              <p>Lifecycle, лимиты, интеграции и безопасность данных выбранной компании.</p>
+            </div>
+            <button class="btn ghost" id="healthRefreshBtn" type="button">Обновить</button>
+          </div>
+          <div class="health-summary" id="healthSummary"></div>
+          <div class="health-grid">
+            <section class="panel" id="lifecyclePanel"><div class="panel-head compact"><h3>Статус и lifecycle</h3></div><div class="empty"><b>Выбери компанию</b></div></section>
+            <section class="panel" id="dataSafetyPanel"><div class="panel-head compact"><h3>Данные и безопасность</h3></div><div class="empty"><b>Выбери компанию</b></div></section>
+          </div>
+          <section class="panel" id="usagePanel"><div class="panel-head compact"><h3>Usage и лимиты</h3><p>AI-бюджет, очередь и rate-limits тарифа</p></div><div class="sk-pad"><div class="skeleton sk-line w70"></div><div class="skeleton sk-line w90"></div><div class="skeleton sk-line w45"></div></div></section>
+          <section class="panel" id="limitsPanel"><div class="panel-head compact"><h3>Переопределение лимитов</h3><p>0 или пусто = использовать дефолт плана</p></div><div class="sk-pad"><div class="skeleton sk-line w70"></div><div class="skeleton sk-line w90"></div><div class="skeleton sk-line w45"></div></div></section>
+          <section class="panel" id="integrationsPanel"><div class="panel-head compact"><h3>Интеграции</h3><p>Telegram, Instagram, WhatsApp, Bitrix24, OpenAI, Widget</p></div><div class="sk-pad"><div class="skeleton sk-line w70"></div><div class="skeleton sk-line w90"></div><div class="skeleton sk-line w45"></div></div></section>
+        </section>
+
+        <section class="view" data-view="checklist" hidden>
+          <div class="section-head"><div><h2>Чеклист запуска</h2><p>Что закрыть перед подключением реального клиента. Полный runbook: <code>docs/PILOT_CHECKLIST.md</code></p></div></div>
+          <div class="checklist" id="checklist"></div>
+        </section>
+
+        <section class="view" data-view="assistants" hidden>
+          <div class="section-head"><div><h2>Ассистенты</h2><p>Профили под ниши клиентов. Каждый профиль использует один AI-контекст: промт + база + ниша.</p></div><button class="btn primary" id="newAssistantBtn2" type="button">+ Создать</button></div>
+          <div class="assistant-grid" id="assistantGrid"></div>
+        </section>
+
+        <section class="view" data-view="knowledge" hidden>
+          <div class="section-head">
+            <div>
+              <h2>AI Контекст</h2>
+              <p>Промт и база знаний работают вместе: правила поведения + факты компании + профиль ниши.</p>
+            </div>
+            <button class="btn primary" id="saveKnowledge" type="button">Сохранить AI-контекст</button>
+          </div>
+
+          <div class="context-map">
+            <article class="context-step"><b>1</b><span>Системный промт</span><small>Как AI должен думать, продавать и отвечать</small></article>
+            <article class="context-step"><b>2</b><span>База компании</span><small>Услуги, цены, процесс, FAQ</small></article>
+            <article class="context-step"><b>3</b><span>Профиль ниши</span><small>Боли, ценность и вопросы клиента</small></article>
+            <article class="context-step active"><b>4</b><span>Итоговый контекст</span><small>То, что получает AI перед ответом</small></article>
+          </div>
+
+          <div class="context-metrics" id="contextMetrics"></div>
+
+          <div class="ai-context-layout">
+            <section class="panel prompt-panel">
+              <div class="panel-head"><h3>Системный промт</h3><p>Правила поведения AI-менеджера. Они работают вместе с базой знаний.</p></div>
+              <textarea id="promptText" spellcheck="false" placeholder="# System prompt..."></textarea>
+              <p class="hint" id="promptStatus"></p>
+            </section>
+
+            <section class="panel knowledge-company">
+              <div class="panel-head"><h3>База компании</h3><p>Факты, которые AI использует в ответах.</p></div>
+              <div class="kb-guide"><span>Что описать</span><b>Факты о бизнесе</b><b>Услуги</b><b>Цены</b><b>FAQ</b><b>Возражения</b><b>Тон общения</b></div>
+              <textarea id="companyText" spellcheck="false"></textarea>
+            </section>
+          </div>
+
+          <div class="knowledge-layout connected">
+            <section class="panel niche-list-panel">
+              <div class="panel-head compact"><h3>Ниши</h3><button class="btn sm" id="addNicheBtn" type="button">+ Ниша</button></div>
+              <div class="niche-list" id="nicheList"></div>
+            </section>
+            <section class="panel niche-editor">
+              <div class="panel-head"><h3 id="nicheEditorTitle">Профиль ниши</h3><p>Заполняй поля, а итоговый AI-контекст обновится справа.</p></div>
+              <div class="form-grid">
+                <label>Ключ<input id="kbKey" autocomplete="off" /></label>
+                <label>Название<input id="kbTitle" autocomplete="off" /></label>
+                <label class="span-2">Описание<textarea id="kbDescription" rows="3"></textarea></label>
+                <label class="span-2">Ключевые слова<input id="kbKeywords" placeholder="через запятую" /></label>
+                <label class="span-2">Боли клиентов<textarea id="kbPains" rows="3" placeholder="каждая боль с новой строки"></textarea></label>
+                <label class="span-2">Ценность / преимущества<textarea id="kbValueProps" rows="3" placeholder="каждое преимущество с новой строки"></textarea></label>
+                <label class="span-2">Квалифицирующие вопросы<textarea id="kbQuestions" rows="3" placeholder="каждый вопрос с новой строки"></textarea></label>
+              </div>
+              <div class="editor-actions"><p class="hint" id="knowledgeStatus"></p><div><button class="btn danger" id="deleteNicheBtn" type="button">Удалить нишу</button><button class="btn" id="saveNicheBtn" type="button">Обновить контекст</button></div></div>
+            </section>
+            <section class="panel context-preview">
+              <div class="panel-head"><h3>Итоговый AI-контекст</h3><p>Предпросмотр связки промта, компании и выбранной ниши.</p></div>
+              <pre id="contextPreview"><div class="sk-pad"><div class="skeleton sk-line w90"></div><div class="skeleton sk-line w70"></div><div class="skeleton sk-line w90"></div><div class="skeleton sk-line w45"></div></div></pre>
+            </section>
+          </div>
+
+          <details class="raw-box"><summary>Raw JSON ниш</summary><textarea id="nichesText" spellcheck="false"></textarea></details>
+        </section>
+
+        <section class="view" data-view="lab" hidden>
+          <div class="section-head"><div><h2>AI Test Lab</h2><p>Dry-run по выбранной компании: проверка ответа, лида и куда уйдёт в CRM. Реальные лиды НЕ создаются.</p></div><span class="tag ok" id="labModeBadge">dry-run</span></div>
+          <div class="lab-toolbar panel">
+            <label>Ниша<select id="labNiche"></select></label>
+            <label>Канал<select id="labChannel"><option value="instagram">Instagram</option><option value="whatsapp">WhatsApp</option><option value="website">Сайт</option><option value="telegram">Telegram</option></select></label>
+            <label class="switch-row" style="align-self:end"><span>Live (реальный OpenAI)</span><input type="checkbox" id="labLive"></label>
+            <div class="scenario-row" id="scenarioRow"></div>
+          </div>
+          <div class="lab-grid">
+            <section class="panel chat-panel"><div class="chat-log" id="chatLog"></div><form class="chat-form" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Напишите как клиент или выберите сценарий выше" /><button class="btn primary" type="submit">Отправить</button></form></section>
+            <aside class="panel insight-panel"><div class="panel-head"><h3>Диагностика ответа</h3><p>Контракт, лид, следующий шаг</p></div><div class="lab-quality" id="labQuality"></div><pre id="aiJson">Отправьте тестовое сообщение...</pre></aside>
+          </div>
+        </section>
+
+        <section class="view" data-view="channels" hidden>
+          <div class="section-head"><div><h2>Каналы и CRM</h2><p>Основные подключения клиента: Telegram, Instagram, WhatsApp, сайт, CRM и уведомления.</p></div><button class="btn primary" id="addChannelBtn" type="button">+ Добавить канал</button></div>
+          <div class="conn-grid" id="channelGrid"><div class="skeleton sk-card" style="min-height:150px"></div><div class="skeleton sk-card" style="min-height:150px"></div><div class="skeleton sk-card" style="min-height:150px"></div></div>
+          <div class="custom-connections" id="customChannelList"></div>
+          <div class="editor-actions"><p class="hint" id="channelsStatus">Пустое поле = оставить как есть. Секреты не показываются.</p><button class="btn primary" id="saveChannels" type="button">Сохранить настройки</button></div>
+          <section class="panel endpoints-panel" id="channelWebhooks"></section>
+          <section class="panel" id="telegramPanel"></section>
+          <section class="panel" id="instagramPanel"></section>
+          <section class="panel" id="widgetPanel"></section>
+          <details class="panel compact-details crm-inline" open>
+            <summary>CRM и уведомления</summary>
+            <div class="inline-panel-body">
+              <div class="conn-grid" id="crmGrid"><div class="skeleton sk-card" style="min-height:150px"></div><div class="skeleton sk-card" style="min-height:150px"></div></div>
+              <div class="custom-connections" id="customCrmList"></div>
+              <div class="editor-actions"><p class="hint" id="crmStatus">Пустое поле = оставить как есть.</p><button class="btn primary" id="saveCrm" type="button">Сохранить CRM</button></div>
+            </div>
+          </details>
+        </section>
+
+        <section class="view" data-view="crm" hidden>
+          <section class="panel redirect-panel">
+            <div class="panel-head"><h3>CRM перенесена</h3><p>Чтобы не плодить экраны, CRM и уведомления теперь находятся в разделе «Каналы и CRM».</p></div>
+            <div class="pad"><button class="btn primary" data-go="channels" type="button">Открыть Каналы и CRM</button></div>
+          </section>
+        </section>
+
+        <section class="view" data-view="leads" hidden>
+          <div class="section-head"><div><h2>Лиды</h2><p>Заявки, собранные AI из диалогов.</p></div></div>
+          <div class="leads-filter panel">
+            <select id="leadsChannelFilter"><option value="">Все каналы</option><option value="telegram">Telegram</option><option value="instagram">Instagram</option><option value="whatsapp">WhatsApp</option><option value="website">Сайт</option></select>
+            <select id="leadsGradeFilter"><option value="">Любая температура</option><option value="hot">🔥 Горячий</option><option value="warm">🙂 Тёплый</option><option value="cold">❄️ Холодный</option></select>
+            <span class="hint">Показаны последние 50 заявок по фильтру</span>
+          </div>
+          <section class="panel"><div class="table-wrap"><table><thead><tr><th>Канал</th><th>Клиент</th><th>Телефон</th><th>Интерес</th><th>Температура</th><th>Дата</th><th>Комментарий AI</th></tr></thead><tbody id="leadsTable"><tr><td colspan="7"><div class="sk-pad"><div class="skeleton sk-line w90"></div><div class="skeleton sk-line w70"></div><div class="skeleton sk-line w45"></div></div></td></tr></tbody></table></div></section>
+        </section>
+
+        <section class="view" data-view="logs" hidden>
+          <div class="section-head"><div><h2>Логи</h2><p>Последние операции системы.</p></div></div>
+          <section class="panel"><div class="event-list" id="eventList"></div></section>
+        </section>
+
+        <section class="view" data-view="production" hidden>
+          <div class="section-head"><div><h2>Запуск</h2><p>Что осталось закрыть перед реальным клиентом: домен, OpenAI, каналы, CRM, backup и нагрузка.</p></div><button class="btn ghost sm" id="refreshQueueBtn" type="button">Обновить очередь</button></div>
+          <section class="panel" id="goLivePath"></section>
+          <section class="panel" id="prodChecklist"></section>
+          <section class="panel queue-panel" id="queuePanel"><div class="panel-head"><h3>Очередь и worker</h3><p>Контроль обработки и диагностика ошибок (dead-letter).</p></div><div id="queueBody" class="queue-body">Нужен admin-доступ (введи WEBHOOK_SECRET в Настройках).</div></section>
+          <div class="panel" id="prodSpeed" style="padding:14px;margin-bottom:14px"></div>
+          <div class="prod-summary" id="prodSummary"></div>
+          <div class="readiness-tier" id="prodLocal"></div>
+          <div class="readiness-tier" id="prodHundred"></div>
+          <div class="readiness-tier" id="prodMillion"></div>
+        </section>
+
+        <section class="view" data-view="admin" hidden>
+          <div class="section-head"><div><h2>Админ-панель</h2><p>Доступ, webhooks, runtime, безопасность и служебные настройки.</p></div></div>
+          <div class="admin-grid" id="adminOverview"></div>
+          <section class="panel" id="loginPanel"><div class="panel-head"><h3>Вход оператора</h3><p>Логин по email и паролю (рекомендуется). Admin-секрет — только запасной вариант.</p></div><div id="loginBody"></div></section>
+          <div class="split">
+            <section class="panel"><div class="panel-head"><h3>Доступ (запасной)</h3><p>Аварийный доступ по WEBHOOK_SECRET, если логин недоступен.</p></div><div class="admin-access"><input id="adminSecret" type="password" placeholder="WEBHOOK_SECRET" autocomplete="off" /><button class="btn" id="checkAdmin" type="button">Проверить</button><button class="btn ghost" id="clearAdmin" type="button">Очистить</button><span class="hint" id="adminStatus"></span></div></section>
+            <section class="panel"><div class="panel-head"><h3>Admin настройки</h3><p>Публичный URL, verify token, подписи webhook.</p></div><div class="settings-fields pad" id="adminSettingsGrid"></div><div class="editor-actions"><p class="hint" id="adminSettingsStatus"></p><button class="btn primary" id="saveAdminSettings" type="button">Сохранить</button></div></section>
+          </div>
+          <section class="panel endpoints-panel"><div class="panel-head"><h3>Webhook URLs</h3><p>Скопируй эти адреса в провайдеры каналов.</p></div><div class="endpoint-list" id="endpointList"></div></section>
+          <section class="panel"><div class="panel-head"><h3>Raw статус</h3><p>Для передачи Claude или диагностики.</p></div><pre id="adminRaw"></pre></section>
+        </section>
+
+        <section class="view" data-view="team" hidden>
+          <div class="section-head"><div><h2>Команда</h2><p>Пользователи платформы, роли, доступы к компаниям. Управление — для роли admin/owner.</p></div></div>
+          <section class="panel" id="passwordPanel"></section>
+          <section class="panel" id="usersPanel"></section>
+          <section class="panel" id="teamAccess"></section>
+        </section>
+
+        <section class="view" data-view="owner" hidden>
+          <div class="section-head">
+            <div><h2>CEO Panel <span class="tag warn">owner only</span></h2><p>Скрытая панель владельца AAA AI: пользователи, доступы, компании, тарифы и системная готовность платформы.</p></div>
+            <button class="btn ghost" data-ownerrefresh type="button">Обновить</button>
+          </div>
+          <div class="owner-overview ops-strip" id="ownerOverview"></div>
+          <div class="owner-tabs" id="ownerTabs">
+            <button class="owner-tab active" data-otab="users" type="button">Пользователи</button>
+            <button class="owner-tab" data-otab="access" type="button">Доступы</button>
+            <button class="owner-tab" data-otab="companies" type="button">Компании</button>
+            <button class="owner-tab" data-otab="finance" type="button">Тарифы</button>
+            <button class="owner-tab" data-otab="system" type="button">Система</button>
+          </div>
+          <div id="ownerBody"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="assistantModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Создать ассистента">
+      <div class="modal-head"><h3>Новый ассистент</h3><button class="icon-btn" id="modalClose" aria-label="Закрыть">x</button></div>
+      <label>Название<input id="naTitle" placeholder="Например: Фитнес-клубы" /></label>
+      <label>Ключ<input id="naKey" placeholder="fitness" /></label>
+      <label>Описание<input id="naDesc" placeholder="Кому и чем помогает этот ассистент" /></label>
+      <p class="hint" id="naStatus"></p>
+      <div class="modal-actions"><button class="btn ghost" id="naCancel" type="button">Отмена</button><button class="btn primary" id="naCreate" type="button">Создать</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="connectionModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Добавить подключение">
+      <div class="modal-head"><h3 id="connModalTitle">Новое подключение</h3><button class="icon-btn" id="connClose" aria-label="Закрыть">x</button></div>
+      <label>Название<input id="connName" placeholder="Например: Wazzup Instagram" /></label>
+      <label>Тип<input id="connType" placeholder="instagram / whatsapp / custom / crm" /></label>
+      <label>Статус<select id="connStatus"><option value="planned">План</option><option value="testing">Тест</option><option value="connected">Подключено</option><option value="paused">Пауза</option></select></label>
+      <label>Endpoint / Webhook URL<input id="connEndpoint" placeholder="https://..." /></label>
+      <label>Секрет / token<input id="connSecret" type="password" placeholder="не показывается после сохранения" /></label>
+      <label>Заметки<textarea id="connNotes" rows="3" placeholder="Что сделать, где взять ключ, какие ограничения"></textarea></label>
+      <p class="hint" id="connStatusText"></p>
+      <div class="modal-actions"><button class="btn ghost" id="connCancel" type="button">Отмена</button><button class="btn primary" id="connSave" type="button">Сохранить</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="companyModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Новая компания">
+      <div class="modal-head"><h3>Новая компания</h3><button class="icon-btn" id="ncClose" aria-label="Закрыть">x</button></div>
+      <label>Название<input id="ncName" placeholder="Например: Частная школа №7" /></label>
+      <label>Slug (латиницей, в URL вебхуков)<input id="ncSlug" placeholder="school-7" /></label>
+      <label>План<select id="ncPlan"><option value="start">Start</option><option value="business">Business</option><option value="production">Production</option></select></label>
+      <p class="hint" id="ncStatus"></p>
+      <div class="modal-actions"><button class="btn ghost" id="ncCancel" type="button">Отмена</button><button class="btn primary" id="ncCreate" type="button">Создать</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

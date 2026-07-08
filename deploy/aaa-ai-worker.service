@@ -1,0 +1,19 @@
+﻿[Unit]
+Description=AAA AI Control Center Worker
+After=network.target postgresql.service aaa-ai-web.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=aaaai
+WorkingDirectory=/opt/aaa-ai-control-center
+EnvironmentFile=/opt/aaa-ai-control-center/.env.production
+ExecStart=/usr/bin/npm run worker
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=aaa-ai-worker
+
+[Install]
+WantedBy=multi-user.target

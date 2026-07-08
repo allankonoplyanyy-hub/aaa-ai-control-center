@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AAA AI · Outbound Assistant</title>
+  <meta name="description" content="Безопасный помощник AAA AI для поиска компаний, оценки интереса и подготовки персональных сообщений без массового спама." />
+  <meta name="color-scheme" content="dark" />
+  <style>
+    :root {
+      --bg: #080d12;
+      --surface: #101821;
+      --surface-2: #14202b;
+      --line: rgba(255,255,255,.11);
+      --text: #edf7f5;
+      --muted: #8fa0ad;
+      --accent: #2ee6a6;
+      --accent-2: #60a5fa;
+      --warn: #f4bd50;
+      --danger: #ff6b6b;
+      --shadow: 0 24px 80px rgba(0,0,0,.34);
+      --r: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(46,230,166,.18), transparent 30%),
+        radial-gradient(circle at 88% 8%, rgba(96,165,250,.16), transparent 26%),
+        linear-gradient(180deg, #081018, #070a0d 48%, #080d12);
+    }
+    a { color: inherit; }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 28px; }
+    .topbar {
+      display: flex; justify-content: space-between; gap: 18px; align-items: center;
+      padding: 14px 0 26px;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .brand-mark {
+      width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(46,230,166,.95), rgba(96,165,250,.9));
+      color: #061015; font-weight: 900; letter-spacing: -.04em;
+      box-shadow: 0 18px 50px rgba(46,230,166,.22);
+    }
+    .brand small, .muted { color: var(--muted); }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text);
+      border-radius: 12px; padding: 11px 14px; font-weight: 750; cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(46,230,166,.38); background: rgba(255,255,255,.09); }
+    .btn.primary { color: #061015; border-color: transparent; background: linear-gradient(135deg, var(--accent), #9fffd7); }
+    .btn.danger { border-color: rgba(255,107,107,.3); color: #ffd7d7; }
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr); gap: 22px; align-items: stretch;
+      margin-bottom: 22px;
+    }
+    .hero-card, .panel, .metric {
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+    }
+    .hero-card { padding: 34px; min-height: 320px; display: flex; flex-direction: column; justify-content: space-between; }
+    .eyebrow { color: var(--accent); text-transform: uppercase; font-size: 12px; letter-spacing: .18em; font-weight: 900; }
+    h1 { font-size: clamp(36px, 6vw, 72px); line-height: .94; letter-spacing: -.055em; margin: 16px 0; }
+    h2 { margin: 0; font-size: 22px; letter-spacing: -.03em; }
+    h3 { margin: 0; font-size: 17px; }
+    p { color: var(--muted); line-height: 1.6; }
+    .hero-copy { font-size: 18px; max-width: 760px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+    .metric { padding: 16px; box-shadow: none; }
+    .metric b { display: block; font-size: 28px; letter-spacing: -.04em; }
+    .panel { padding: 18px; }
+    .panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 390px minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+    label { display: grid; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    input, textarea, select {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px;
+      background: rgba(0,0,0,.22); color: var(--text); padding: 12px 13px;
+      outline: none; font: inherit;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { border-color: rgba(46,230,166,.55); box-shadow: 0 0 0 4px rgba(46,230,166,.09); }
+    .form { display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .prospects { display: grid; gap: 10px; max-height: 780px; overflow: auto; padding-right: 4px; }
+    .prospect {
+      border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+      background: rgba(0,0,0,.18); cursor: pointer;
+    }
+    .prospect.active { border-color: rgba(46,230,166,.55); background: rgba(46,230,166,.08); }
+    .prospect-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+    .prospect b { display: block; margin-bottom: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .chip, .score {
+      border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; color: var(--muted); font-size: 12px; font-weight: 800;
+      background: rgba(255,255,255,.04);
+    }
+    .score { color: #061015; background: var(--accent); border-color: transparent; }
+    .score.warn { background: var(--warn); }
+    .score.bad { background: rgba(255,107,107,.95); color: #17080a; }
+    .analysis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .insight {
+      border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+      background: rgba(255,255,255,.045);
+    }
+    .insight b { display: block; margin-bottom: 8px; }
+    .message-box {
+      min-height: 230px; white-space: pre-wrap; border: 1px solid rgba(46,230,166,.25);
+      border-radius: 18px; padding: 16px; background: rgba(46,230,166,.06); line-height: 1.55;
+    }
+    .status-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .status-item { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: rgba(255,255,255,.04); }
+    .status-item b { display: block; font-size: 24px; }
+    .pipeline { display: grid; gap: 10px; }
+    .step {
+      display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start;
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: rgba(0,0,0,.16);
+    }
+    .step span:first-child {
+      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px;
+      background: rgba(96,165,250,.15); color: #b8d7ff; font-weight: 900;
+    }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; max-width: 420px; z-index: 20;
+      padding: 13px 15px; border-radius: 14px; background: #0f1a22; border: 1px solid var(--line);
+      box-shadow: var(--shadow); color: var(--text);
+    }
+    .hidden { display: none !important; }
+    .file-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .file-row input { max-width: 260px; }
+    @media (max-width: 1180px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .shell { padding: 16px; }
+      .topbar, .panel-head { flex-direction: column; }
+      .metrics, .status-board, .analysis-grid, .row { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">AAA</span>
+        <div><b>AAA Outbound Assistant</b><br><small>Поиск клиентов без спама: аудит, оффер, follow-up, ручная отправка</small></div>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="/">Control Center</a>
+        <button class="btn" id="exportBtn" type="button">Экспорт базы</button>
+        <button class="btn danger" id="clearBtn" type="button">Очистить примеры</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <article class="hero-card">
+        <div>
+          <span class="eyebrow">safe outbound system</span>
+          <h1>AI ищет, кому нужен сайт или автоматизация.</h1>
+          <p class="hero-copy">Ты добавляешь компанию, ассистент оценивает шанс интереса, находит боль и готовит персональное сообщение. Отправка только вручную: через копирование или переход в Telegram.</p>
+        </div>
+        <div class="metrics">
+          <div class="metric"><b id="mTotal">0</b><small>компаний в базе</small></div>
+          <div class="metric"><b id="mHot">0</b><small>горячих fit-score</small></div>
+          <div class="metric"><b id="mReady">0</b><small>готово к контакту</small></div>
+        </div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <div><h2>Как продавать без бана</h2><p>Не пишем сотни одинаковых сообщений. Делаем мини-аудит и личный оффер.</p></div>
+        </div>
+        <div class="pipeline">
+          <div class="step"><span>1</span><div><b>Найди компанию</b><p>Instagram, сайт, 2GIS, рекомендации, чаты предпринимателей.</p></div></div>
+          <div class="step"><span>2</span><div><b>Добавь признаки</b><p>Нет сайта, не отвечают в Direct, нет CRM, заявки теряются.</p></div></div>
+          <div class="step"><span>3</span><div><b>Получай персональный текст</b><p>AI формирует короткое сообщение под нишу и боль.</p></div></div>
+          <div class="step"><span>4</span><div><b>Отправляй руками</b><p>Копируешь текст или открываешь Telegram. Без массового спама.</p></div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <aside class="panel">
+        <div class="panel-head"><div><h2>Добавить компанию</h2><p>Заполни минимум: название, ниша и где нашёл.</p></div></div>
+        <form class="form" id="prospectForm">
+          <label>Название компании<input id="name" placeholder="Например: Smile Dental" required></label>
+          <div class="row">
+            <label>Ниша
+              <select id="niche">
+                <option>школа / детский сад</option>
+                <option>клиника / стоматология</option>
+                <option>салон красоты</option>
+                <option>курсы / обучение</option>
+                <option>застройщик / недвижимость</option>
+                <option>авто / сервис</option>
+                <option>ресторан / доставка</option>
+                <option>магазин / e-commerce</option>
+                <option>другое</option>
+              </select>
+            </label>
+            <label>Источник<input id="source" placeholder="Instagram / Telegram / сайт"></label>
+          </div>
+          <label>Ссылка или username<input id="contact" placeholder="@username или https://..."></label>
+          <div class="row">
+            <label><input id="noSite" type="checkbox"> Нет нормального сайта</label>
+            <label><input id="slowReply" type="checkbox"> Долго отвечают</label>
+            <label><input id="noCrm" type="checkbox"> Не видно CRM/форм</label>
+            <label><input id="activeAds" type="checkbox"> Есть реклама/активность</label>
+          </div>
+          <label>Заметка<textarea id="note" placeholder="Что заметил: слабый сайт, активный Instagram, много вопросов в комментариях..."></textarea></label>
+          <button class="btn primary" type="submit">Добавить и оценить</button>
+        </form>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <div class="file-row">
+          <input id="csvFile" type="file" accept=".csv,text/csv" />
+          <button class="btn" id="importBtn" type="button">Импорт CSV</button>
+        </div>
+        <p class="muted">CSV: name,niche,source,contact,note</p>
+      </aside>
+
+      <main class="panel">
+        <div class="panel-head">
+          <div><h2>База потенциальных клиентов</h2><p>Кликни по компании, чтобы увидеть аудит и готовый текст.</p></div>
+          <select id="filter">
+            <option value="">Все статусы</option>
+            <option value="new">Новые</option>
+            <option value="ready">Готово к контакту</option>
+            <option value="contacted">Написали</option>
+            <option value="interested">Интересно</option>
+            <option value="not_now">Позже</option>
+          </select>
+        </div>
+        <div class="prospects" id="prospects"></div>
+      </main>
+
+      <aside class="panel">
+        <div class="panel-head"><div><h2>AI-аудит</h2><p>Fit-score, боль, оффер и следующий шаг.</p></div></div>
+        <div id="details">
+          <p class="muted">Выбери компанию из списка или добавь новую.</p>
+        </div>
+      </aside>
+    </section>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE = "aaa_outbound_prospects_v1";
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    let prospects = load();
+    let selectedId = prospects[0]?.id || "";
+
+    const demo = [
+      { name: "Частная школа Sunrise", niche: "школа / детский сад", source: "Instagram", contact: "@sunrise_school", note: "Активный Instagram, вопросы родителей в комментариях, нет понятной записи на экскурсию.", noSite: false, slowReply: true, noCrm: true, activeAds: true },
+      { name: "Dental Park", niche: "клиника / стоматология", source: "2GIS", contact: "https://example.kz", note: "Есть сайт, но форма заявки слабая, WhatsApp отвечает не сразу.", noSite: false, slowReply: true, noCrm: true, activeAds: false },
+      { name: "Beauty Line", niche: "салон красоты", source: "Telegram chat", contact: "@beautyline_kz", note: "Много услуг, нет автоответа по ценам и свободным окнам.", noSite: true, slowReply: true, noCrm: false, activeAds: true }
+    ];
+    if (!prospects.length) {
+      prospects = demo.map((p) => enrich({ ...p, id: crypto.randomUUID(), status: "new", createdAt: new Date().toISOString() }));
+      save();
+    }
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem(STORAGE) || "[]"); } catch { return []; }
+    }
+    function save() { localStorage.setItem(STORAGE, JSON.stringify(prospects)); }
+    function toast(msg) {
+      const el = $("#toast"); el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(window.__toast); window.__toast = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+    function slugStatus(s) {
+      return { new: "новый", ready: "готово", contacted: "написали", interested: "интересно", not_now: "позже" }[s] || s || "новый";
+    }
+    function statusCounts() {
+      $("#mTotal").textContent = prospects.length;
+      $("#mHot").textContent = prospects.filter((p) => p.score >= 75).length;
+      $("#mReady").textContent = prospects.filter((p) => ["ready", "interested"].includes(p.status)).length;
+    }
+    function enrich(p) {
+      const points = [
+        p.noSite ? 22 : 0,
+        p.slowReply ? 24 : 0,
+        p.noCrm ? 18 : 0,
+        p.activeAds ? 18 : 0,
+        p.contact ? 8 : 0,
+        p.note && p.note.length > 20 ? 10 : 0
+      ];
+      const score = Math.min(100, 18 + points.reduce((a, b) => a + b, 0));
+      const pain = detectPain(p);
+      const offer = detectOffer(p);
+      return { ...p, score, pain, offer, status: p.status || (score >= 70 ? "ready" : "new"), updatedAt: new Date().toISOString() };
+    }
+    function detectPain(p) {
+      if (/школ|сад/i.test(p.niche)) return "родители задают одинаковые вопросы, а запись на экскурсию легко теряется";
+      if (/клиник|стомат/i.test(p.niche)) return "пациенты спрашивают цены и свободное время, но не всегда доходят до записи";
+      if (/салон|beauty/i.test(p.niche)) return "клиенты хотят быстро узнать цену и свободные окна, но ответ зависит от администратора";
+      if (/курс|обуч/i.test(p.niche)) return "заявки нужно квалифицировать по цели, бюджету и срокам";
+      if (/недвиж|застрой/i.test(p.niche)) return "лиды дорогие, и каждый пропущенный диалог стоит денег";
+      return "часть заявок теряется из-за ручных ответов и отсутствия автоматической квалификации";
+    }
+    function detectOffer(p) {
+      if (p.noSite) return "лендинг под ключ + AI-менеджер, который отвечает и собирает заявки";
+      if (p.noCrm) return "AI-менеджер + мини-CRM/интеграция, чтобы заявки не терялись";
+      if (p.slowReply) return "AI-ответы 24/7 в Instagram/Telegram/WhatsApp";
+      return "мини-аудит воронки и пилот AI-менеджера на 24 часа";
+    }
+    function generateMessage(p, variant = "soft") {
+      const opener = variant === "direct"
+        ? `Здравствуйте! Я Алексей, AAA AI. Посмотрел ${p.name}: кажется, у вас можно усилить обработку заявок.`
+        : `Здравствуйте! Увидел ${p.name} и решил написать коротко, без навязчивости.`;
+      return `${opener}
+
+Заметил: ${p.pain}. Мы делаем сайты под ключ, AI-менеджеров и автоматизацию заявок для бизнеса.
+
+Идея для вас: ${p.offer}. Такой ассистент может отвечать клиентам 24/7, задавать правильные вопросы, собирать контакты и передавать заявки менеджеру/CRM.
+
+Могу бесплатно показать мини-пример под вашу нишу: как будет выглядеть диалог клиента с AI-менеджером. Удобно отправить пример сюда?`;
+    }
+    function generateFollowUp(p) {
+      return `Напомню про идею для ${p.name}: можно быстро проверить, сколько заявок сейчас теряется в переписках, и показать пример AI-менеджера под вашу нишу. Это не обязывает к покупке — просто мини-разбор на 10 минут. Актуально?`;
+    }
+    function telegramHref(p) {
+      const c = String(p.contact || "").trim();
+      const msg = encodeURIComponent(generateMessage(p));
+      if (c.startsWith("@")) return `https://t.me/${encodeURIComponent(c.slice(1))}?text=${msg}`;
+      return `https://t.me/share/url?url=&text=${msg}`;
+    }
+    function renderList() {
+      const filter = $("#filter").value;
+      const list = filter ? prospects.filter((p) => p.status === filter) : prospects;
+      $("#prospects").innerHTML = list.length ? list.map((p) => {
+        const cls = p.score >= 75 ? "" : p.score >= 55 ? "warn" : "bad";
+        return `<article class="prospect ${p.id === selectedId ? "active" : ""}" data-id="${esc(p.id)}">
+          <div class="prospect-top"><div><b>${esc(p.name)}</b><small class="muted">${esc(p.niche)} · ${esc(p.source || "источник не указан")}</small></div><span class="score ${cls}">${p.score}%</span></div>
+          <div class="chips"><span class="chip">${esc(slugStatus(p.status))}</span>${p.noSite ? '<span class="chip">нет сайта</span>' : ""}${p.slowReply ? '<span class="chip">долго отвечают</span>' : ""}${p.noCrm ? '<span class="chip">нет CRM</span>' : ""}</div>
+        </article>`;
+      }).join("") : `<p class="muted">По этому фильтру пока пусто.</p>`;
+      statusCounts();
+      renderDetails();
+    }
+    function renderDetails() {
+      const p = prospects.find((x) => x.id === selectedId);
+      if (!p) { $("#details").innerHTML = '<p class="muted">Выбери компанию из списка.</p>'; return; }
+      const cls = p.score >= 75 ? "" : p.score >= 55 ? "warn" : "bad";
+      $("#details").innerHTML = `
+        <div class="analysis-grid">
+          <div class="insight"><b>Fit-score</b><span class="score ${cls}">${p.score}%</span><p>${p.score >= 75 ? "Стоит писать сегодня." : p.score >= 55 ? "Можно писать, но лучше усилить аудит." : "Нужно больше данных перед контактом."}</p></div>
+          <div class="insight"><b>Статус</b><select id="statusSelect">${["new","ready","contacted","interested","not_now"].map(s => `<option value="${s}" ${p.status === s ? "selected" : ""}>${slugStatus(s)}</option>`).join("")}</select></div>
+          <div class="insight"><b>Боль</b><p>${esc(p.pain)}</p></div>
+          <div class="insight"><b>Оффер</b><p>${esc(p.offer)}</p></div>
+        </div>
+        <h3 style="margin:18px 0 10px">Сообщение для первого контакта</h3>
+        <div class="message-box" id="messageBox">${esc(generateMessage(p))}</div>
+        <div class="top-actions" style="margin-top:12px">
+          <button class="btn primary" id="copyMsg">Скопировать</button>
+          <a class="btn" href="${telegramHref(p)}" target="_blank" rel="noopener">Открыть Telegram</a>
+          <button class="btn" id="copyFollow">Follow-up</button>
+          <button class="btn danger" id="deleteProspect">Удалить</button>
+        </div>
+        <p class="muted">Важно: отправляй только тем, кому сообщение реально уместно. Не делай массовый спам одинаковым текстом.</p>`;
+      $("#statusSelect").onchange = (e) => updateSelected({ status: e.target.value });
+      $("#copyMsg").onclick = () => copy(generateMessage(p), "Сообщение скопировано");
+      $("#copyFollow").onclick = () => copy(generateFollowUp(p), "Follow-up скопирован");
+      $("#deleteProspect").onclick = () => {
+        if (!confirm(`Удалить ${p.name}?`)) return;
+        prospects = prospects.filter((x) => x.id !== p.id);
+        selectedId = prospects[0]?.id || "";
+        save(); renderList(); toast("Компания удалена");
+      };
+    }
+    async function copy(text, msg) {
+      try { await navigator.clipboard.writeText(text); toast(msg); } catch { toast("Не удалось скопировать"); }
+    }
+    function updateSelected(patch) {
+      prospects = prospects.map((p) => p.id === selectedId ? enrich({ ...p, ...patch }) : p);
+      save(); renderList(); toast("Обновлено");
+    }
+    $("#prospectForm").onsubmit = (e) => {
+      e.preventDefault();
+      const p = enrich({
+        id: crypto.randomUUID(),
+        name: $("#name").value.trim(),
+        niche: $("#niche").value,
+        source: $("#source").value.trim(),
+        contact: $("#contact").value.trim(),
+        note: $("#note").value.trim(),
+        noSite: $("#noSite").checked,
+        slowReply: $("#slowReply").checked,
+        noCrm: $("#noCrm").checked,
+        activeAds: $("#activeAds").checked,
+        status: "new",
+        createdAt: new Date().toISOString()
+      });
+      if (!p.name) return toast("Введите название компании");
+      prospects.unshift(p); selectedId = p.id; save(); e.target.reset(); renderList(); toast("Компания добавлена");
+    };
+    $("#prospects").onclick = (e) => {
+      const card = e.target.closest("[data-id]");
+      if (!card) return;
+      selectedId = card.dataset.id; renderList();
+    };
+    $("#filter").onchange = renderList;
+    $("#exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(prospects, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `aaa-outbound-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+    };
+    $("#clearBtn").onclick = () => {
+      if (!confirm("Очистить базу outbound assistant на этом компьютере?")) return;
+      prospects = []; selectedId = ""; save(); renderList(); toast("Очищено");
+    };
+    $("#importBtn").onclick = async () => {
+      const file = $("#csvFile").files?.[0];
+      if (!file) return toast("Выбери CSV-файл");
+      const text = await file.text();
+      const rows = text.split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
+      const imported = rows.slice(rows[0]?.toLowerCase().includes("name") ? 1 : 0).map((r) => {
+        const [name, niche, source, contact, note] = r.split(",").map((x) => x?.trim() || "");
+        return enrich({ id: crypto.randomUUID(), name, niche: niche || "другое", source, contact, note, noSite: /нет сайта/i.test(note), slowReply: /долго|не отвеч/i.test(note), noCrm: /crm|форма|заявк/i.test(note), activeAds: /реклам|актив/i.test(note), status: "new", createdAt: new Date().toISOString() });
+      }).filter((p) => p.name);
+      prospects = [...imported, ...prospects]; selectedId = prospects[0]?.id || ""; save(); renderList(); toast(`Импортировано: ${imported.length}`);
+    };
+
+    renderList();
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "WABA_ID",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": { "display_phone_number": "77000000000", "phone_number_id": "PHONE_NUMBER_ID" },
+            "contacts": [{ "profile": { "name": "Айгуль" }, "wa_id": "77007654321" }],
+            "messages": [
+              {
+                "from": "77007654321",
+                "id": "wamid.HBgLNzcwMDc2NTQzMjEVAgASGBQ=",
+                "timestamp": "1700000000",
+                "type": "text",
+                "text": { "body": "Хочу AI-бота для WhatsApp и интеграцию с Bitrix24. Можно цену?" }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
